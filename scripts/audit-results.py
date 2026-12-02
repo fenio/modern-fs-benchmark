@@ -43,6 +43,15 @@ NOISY = {
     "snapshot_create_ms",  # taken mid-aging under IO; txg/commit timing dependent
 }
 
+# Measured by phase_extra_workloads. Runs that skip the phase may omit values.
+EXTRA_WORKLOAD_METRICS = {
+    "db_oltp_read_iops", "db_oltp_write_iops", "vm_image_read_iops",
+    "vm_image_write_iops", "mon_db_read_iops", "mon_db_write_iops",
+    "mon_db_wal_sync_p99_ms", "metadata_tree_create_ms", "metadata_tree_stat_ms",
+    "metadata_tree_rename_ms", "metadata_tree_xattr_ms", "metadata_tree_delete_ms",
+}
+NOISY |= EXTRA_WORKLOAD_METRICS
+
 
 def capabilities_for(entity, document, configurations):
     capabilities = set(configurations.get(entity, []))
@@ -200,6 +209,11 @@ def main():
         # window — a legitimate outcome, warn instead of fail)
         for k, v in res.items():
             if v is None and not null_ok(k, capabilities, metric_schema):
+                if k in EXTRA_WORKLOAD_METRICS and latest_docs[ent].get("extra_workloads") is not True:
+                    continue  # phase was skipped for this run (three-copy)
+                if k == "metadata_tree_xattr_ms":
+                    warn.append(f"{ent}.{k}: extended attributes were not measured")
+                    continue
                 if k == "lat_load_p99_ms" and isinstance(res.get("lat_load_ops"), (int, float)) \
                         and res["lat_load_ops"] < 20:
                     continue  # withheld by design below the 20-sample floor

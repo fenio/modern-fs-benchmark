@@ -14,6 +14,22 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$SCRIPT_DIR/lib/common.sh"
 BENCH_DEFER_RESULT_FINALIZATION=0
 BLOCK_IO_ROOTS=()
+# Extra-workload metrics are null on paths that skip phase_extra_workloads
+# (three-copy). Defaults live here so write_result never reads an
+# unset variable.
+EXTRA_WORKLOADS_RAN=false
+DB_OLTP_READ_IOPS=null
+DB_OLTP_WRITE_IOPS=null
+MON_DB_READ_IOPS=null
+MON_DB_WRITE_IOPS=null
+MON_DB_WAL_SYNC_MS=null
+VM_IMAGE_READ_IOPS=null
+VM_IMAGE_WRITE_IOPS=null
+METADATA_TREE_CREATE_MS=null
+METADATA_TREE_STAT_MS=null
+METADATA_TREE_RENAME_MS=null
+METADATA_TREE_XATTR_MS=null
+METADATA_TREE_DELETE_MS=null
 
 configure_benchmark() {
   FS=${1:?usage: run-bench.sh <fs> <layout>}
@@ -740,6 +756,46 @@ fi
 log "divergence: plain ${DIV_PLAIN_MBPS%.*}, clone ${DIV_CLONE_MBPS%.*}, after-snapshot ${DIV_SNAP_MBPS%.*} MiB/s"
 }
 
+# --- Phase 6b: database / VM / metadata workloads ---------------------------
+# Runs in every standard matrix run after the baseline phases. The result
+# records extra_workloads=true only when this phase actually ran.
+phase_extra_workloads() {
+  local out job
+  EXTRA_WORKLOADS_RAN=true
+  log "phase: extra workloads (database OLTP, monitoring DB, VM image, metadata tree)"
+  for job in database-oltp monitoring-db vm-image; do
+    mkdir -p "$DATA/extra-$job"
+    sed -e "s|@DIR@|$DATA/extra-$job|" -e "s|@SIZE@|1G|" -e "s|@RUNTIME@|$RUNTIME|" \
+      "$SCRIPT_DIR/workloads/$job.fio" > "$RESULTS_DIR/raw/$BENCH_ID-$job.fio"
+    block_io_begin
+    fio --output-format=json --output="$RESULTS_DIR/raw/$BENCH_ID-$job.json" \
+      "$RESULTS_DIR/raw/$BENCH_ID-$job.fio" >/dev/null
+    block_io_end "extra-$job"
+    rm -rf "$DATA/extra-$job"
+  done
+  DB_OLTP_READ_IOPS=$(jq '.jobs[0].read.iops' "$RESULTS_DIR/raw/$BENCH_ID-database-oltp.json")
+  DB_OLTP_WRITE_IOPS=$(jq '.jobs[0].write.iops' "$RESULTS_DIR/raw/$BENCH_ID-database-oltp.json")
+  MON_DB_READ_IOPS=$(jq '.jobs[0].read.iops' "$RESULTS_DIR/raw/$BENCH_ID-monitoring-db.json")
+  MON_DB_WRITE_IOPS=$(jq '.jobs[0].write.iops' "$RESULTS_DIR/raw/$BENCH_ID-monitoring-db.json")
+  MON_DB_WAL_SYNC_MS=$(jq '(.jobs[0].sync.lat_ns.percentile."99.000000" // null) | if . then . / 1000000 else null end' "$RESULTS_DIR/raw/$BENCH_ID-monitoring-db.json")
+  VM_IMAGE_READ_IOPS=$(jq '.jobs[0].read.iops' "$RESULTS_DIR/raw/$BENCH_ID-vm-image.json")
+  VM_IMAGE_WRITE_IOPS=$(jq '.jobs[0].write.iops' "$RESULTS_DIR/raw/$BENCH_ID-vm-image.json")
+  log "database OLTP: read ${DB_OLTP_READ_IOPS} / write ${DB_OLTP_WRITE_IOPS} IOPS; monitoring DB: read ${MON_DB_READ_IOPS} / write ${MON_DB_WRITE_IOPS} IOPS, WAL sync p99 ${MON_DB_WAL_SYNC_MS} ms; VM image: read ${VM_IMAGE_READ_IOPS} / write ${VM_IMAGE_WRITE_IOPS} IOPS"
+  mkdir -p "$DATA/extra-metadata"
+  block_io_begin
+  out=$(python3 "$SCRIPT_DIR/workloads/metadata-tree.py" "$DATA/extra-metadata" \
+    --dirs 200 --files-per-dir 50) || log "metadata tree workload failed"
+  block_io_end extra-metadata
+  if [ -n "${out:-}" ]; then
+    METADATA_TREE_CREATE_MS=$(jq '.create_ms' <<<"$out")
+    METADATA_TREE_STAT_MS=$(jq '.stat_ms' <<<"$out")
+    METADATA_TREE_RENAME_MS=$(jq '.rename_ms' <<<"$out")
+    METADATA_TREE_XATTR_MS=$(jq '.xattr_ms // null' <<<"$out")
+    METADATA_TREE_DELETE_MS=$(jq '.delete_ms' <<<"$out")
+  fi
+  rm -rf "$DATA/extra-metadata"
+}
+
 # --- Phase 7: degraded mode + rebuild --------------------------------------
 phase_degraded_rebuild() {
 local out t0
@@ -973,6 +1029,19 @@ jq -n \
   --argjson lat_load_p99_ms "$LAT_LOAD_P99" \
   --argjson lat_load_max_ms "$LAT_LOAD_MAX" \
   --argjson lat_load_ops "$LAT_LOAD_OPS" \
+  --argjson db_oltp_read_iops "$DB_OLTP_READ_IOPS" \
+  --argjson db_oltp_write_iops "$DB_OLTP_WRITE_IOPS" \
+  --argjson mon_db_read_iops "$MON_DB_READ_IOPS" \
+  --argjson mon_db_write_iops "$MON_DB_WRITE_IOPS" \
+  --argjson mon_db_wal_sync_p99_ms "$MON_DB_WAL_SYNC_MS" \
+  --argjson vm_image_read_iops "$VM_IMAGE_READ_IOPS" \
+  --argjson vm_image_write_iops "$VM_IMAGE_WRITE_IOPS" \
+  --argjson metadata_tree_create_ms "$METADATA_TREE_CREATE_MS" \
+  --argjson metadata_tree_stat_ms "$METADATA_TREE_STAT_MS" \
+  --argjson metadata_tree_rename_ms "$METADATA_TREE_RENAME_MS" \
+  --argjson metadata_tree_xattr_ms "$METADATA_TREE_XATTR_MS" \
+  --argjson metadata_tree_delete_ms "$METADATA_TREE_DELETE_MS" \
+  --argjson extra_workloads "$EXTRA_WORKLOADS_RAN" \
   --argjson smalltree_create_ms "$SMALLTREE_CREATE_MS" \
   --argjson smalltree_create4_ms "$SMALLTREE_CREATE4_MS" \
   --argjson randwrite4_iops "$RANDWRITE4_IOPS" \
@@ -1040,7 +1109,7 @@ jq -n \
   --argjson calib_randwrite_iops "$CALIB_RAND_IOPS" \
   --argjson include_hardware_random_scaling "$include_hardware_random_scaling" \
   --argjson include_device_size "$include_device_size" \
-  '({schema_version: 7,
+  '({schema_version: 8,
     fs: $fs, layout: $layout, kernel: $kernel, version: $version, date: $date,
     devices: $devices, ndev: $ndev, block_queue: $block_queue,
     calibration: {seqwrite_mbps: $calib_seqwrite_mbps,
@@ -1056,6 +1125,18 @@ jq -n \
               lat_load_p99_ms: $lat_load_p99_ms,
               lat_load_max_ms: $lat_load_max_ms,
               lat_load_ops: $lat_load_ops,
+              db_oltp_read_iops: $db_oltp_read_iops,
+              db_oltp_write_iops: $db_oltp_write_iops,
+              mon_db_read_iops: $mon_db_read_iops,
+              mon_db_write_iops: $mon_db_write_iops,
+              mon_db_wal_sync_p99_ms: $mon_db_wal_sync_p99_ms,
+              vm_image_read_iops: $vm_image_read_iops,
+              vm_image_write_iops: $vm_image_write_iops,
+              metadata_tree_create_ms: $metadata_tree_create_ms,
+              metadata_tree_stat_ms: $metadata_tree_stat_ms,
+              metadata_tree_rename_ms: $metadata_tree_rename_ms,
+              metadata_tree_xattr_ms: $metadata_tree_xattr_ms,
+              metadata_tree_delete_ms: $metadata_tree_delete_ms,
               smalltree_create_ms: $smalltree_create_ms,
               smalltree_create4_ms: $smalltree_create4_ms,
               randwrite4_iops: $randwrite4_iops,
@@ -1137,7 +1218,8 @@ jq -n \
     (if $benchmark_scenario == "" then {}
      else {benchmark_scenario: $benchmark_scenario} end) +
     (if $topology == "" then {}
-     else {topology: $topology} end))' \
+     else {topology: $topology} end) +
+    (if $extra_workloads then {extra_workloads: true} else {} end))' \
   > "$RESULT_FILE"
 
 if (( ! BENCH_DEFER_RESULT_FINALIZATION )); then
@@ -1160,6 +1242,7 @@ run_benchmark_phases() {
   phase_host_calibration
   setup_benchmark_filesystem
   run_baseline_phases
+  phase_extra_workloads
   phase_degraded_rebuild
   phase_corruption_scrub
   phase_enospc

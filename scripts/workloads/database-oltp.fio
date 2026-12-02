@@ -1,0 +1,19 @@
+# OLTP-like database profile: small random 8k reads and writes with frequent
+# fsync, the pattern of a page-based database (InnoDB/PostgreSQL-style).
+# Placeholders are rendered by phase_extra_workloads in run-bench.sh.
+[global]
+ioengine=sync
+direct=0
+bs=8k
+rw=randrw
+rwmixread=70
+time_based=1
+fsync=1
+group_reporting=1
+randrepeat=0
+directory=@DIR@
+size=@SIZE@
+runtime=@RUNTIME@
+
+[oltp]
+numjobs=4

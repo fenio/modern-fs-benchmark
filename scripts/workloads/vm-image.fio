@@ -1,0 +1,18 @@
+# VM-image profile: a large disk image written with 64k random overwrites and
+# mixed reads, the pattern of a guest disk on a hypervisor host.
+# Placeholders are rendered by phase_extra_workloads in run-bench.sh.
+[global]
+ioengine=sync
+direct=0
+bs=64k
+rw=randrw
+rwmixread=60
+time_based=1
+group_reporting=1
+randrepeat=0
+directory=@DIR@
+size=@SIZE@
+runtime=@RUNTIME@
+
+[vm-image]
+numjobs=2

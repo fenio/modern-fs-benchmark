@@ -29,6 +29,10 @@ This suite benchmarks the *machinery*:
 | compression | zstd ratio + write throughput on 75%-compressible data |
 | reflink | `cp --reflink=always` of a large file |
 | clone divergence | the unshare penalty: the same 4k-overwrite workload into a plain file, a fresh reflink clone (btrfs/bcachefs/ZFS/xfs), and a freshly-snapshotted file (CoW filesystems and LVM) |
+| database OLTP | four workers doing buffered 8 KiB random reads and writes (70% reads), with an fsync after each write |
+| monitoring database | concurrent direct I/O: sequential WAL writes with fdatasync, random history writes, and random dashboard reads; reports aggregate IOPS and WAL sync p99 |
+| VM images | two workers doing buffered 64 KiB random reads and overwrites (60% reads) on separate files, with no explicit flushes during the measurement |
+| metadata tree | create 10,000 small files across 200 directories, then stat them warm, rename each twice, set a user xattr, and delete the tree |
 | degraded + rebuild | fail one device: IO while degraded, then time the rebuild onto a spare |
 | snapshot-count scaling | 500 snapshots with no churn between them: create latency at the tail, snapshot-list time, remount time, bulk delete (native-snapshot filesystems) |
 | near-full / ENOSPC | on a fresh small array of the same layout: write throughput near 95% and 99% full, then fill to hard ENOSPC — can you still delete (CoW needs free space to delete), and does deleting make the fs writable again? Caveat: btrfs hits its chunk-allocation wall *before* df crosses the target on small devices (1G data chunks are a big fraction of a CI-sized array — on multi-TB disks the same wall sits at 99.9%), so its probes run at the wall; the actual fullness at each probe is recorded in the JSON (`nearfull*_pct`) |
@@ -43,10 +47,16 @@ Run history lives on the `results-data` branch.
 
 The suite uses the established `fio` tool and conventional MiB/s, IOPS, and
 latency units, but the exact workload recipes and composite summary index are
-project-specific rather than an industry-standard benchmark. It does not use
-`O_DIRECT`: documented cold-read phases drop caches before normal buffered
-reads, while other phases use normal buffered I/O with explicit durability
-barriers where noted.
+project-specific rather than an industry-standard benchmark. Documented
+cold-read phases drop caches before normal buffered reads. Other I/O phases
+are buffered unless noted; the monitoring database profile uses direct I/O.
+Durability barriers are applied where documented.
+
+The database, VM-image, and metadata-tree profiles are synthetic workloads,
+not application benchmarks. They run by default in the standard and hybrid
+matrices. Each fio profile uses a 1 GiB file per worker and the normal
+`RUNTIME` setting (30 seconds by default). Their results are shown in the
+dashboard table.
 
 Every result records the exact tools *and kernel-module* versions tested, plus
 the selected scheduler and core queue settings for each leaf block device —
@@ -361,7 +371,7 @@ This suite is deliberately open-ended — if you have opinions on **what to
 test and how**, please open an issue or PR:
 
 - workloads that would expose behavior the current phases miss
-  (databases, VM images, send/receive, metadata-heavy trees, …)
+  (send/receive, database and VM workload variants, …)
 - extra configurations and tuning you want measured: mount options,
   recordsize/extent knobs, compression algorithms and levels, RAID
   profiles, SLOG/special vdevs, `nodatacow`, …
