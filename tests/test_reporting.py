@@ -247,6 +247,25 @@ def dashboard_data(html):
 
 
 class DashboardRegressionTests(unittest.TestCase):
+    def test_workload_metrics_are_separate_from_chart_metrics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = Path(tmp) / "runs"
+            shutil.copytree(FIXTURE_RUNS, runs)
+            path = runs / "101" / "result-btrfs-raid1.json"
+            doc = json.loads(path.read_text())
+            doc["results"]["db_oltp_read_iops"] = 1234
+            path.write_text(json.dumps(doc))
+            output = Path(tmp) / "index.html"
+            result = run_script(DASHBOARD, "--runs", runs, "--out", output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            data = dashboard_data(output.read_text())
+
+        self.assertEqual(
+            [metric["key"] for metric in data["workloadMetrics"]],
+            ["db_oltp_read_iops"],
+        )
+        self.assertNotIn("db_oltp_read_iops", {metric["key"] for metric in data["metrics"]})
+
     def test_bcachefs_ec_label_is_explicit_without_changing_result_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             runs = Path(tmp) / "runs"
@@ -363,7 +382,7 @@ class DashboardRegressionTests(unittest.TestCase):
         self.assertIn("Summary indices", html)
         self.assertIn("How to read these results", html)
         self.assertIn("not an industry-standard benchmark suite", html)
-        self.assertIn("The suite does not use O_DIRECT", html)
+        self.assertIn("The monitoring database profile uses direct I/O", html)
         self.assertIn("This does not certify the whole filesystem", html)
         self.assertIn('label: "Corruption probe"', html)
         self.assertIn('["SURVIVED", "pass"', html)
@@ -611,6 +630,32 @@ class DashboardRegressionTests(unittest.TestCase):
 
 
 class AuditRegressionTests(unittest.TestCase):
+    def test_workload_nulls_distinguish_skipped_and_missing_measurements(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = Path(tmp) / "runs"
+            shutil.copytree(FIXTURE_RUNS, runs)
+            path = runs / "101" / "result-btrfs-raid1.json"
+            doc = json.loads(path.read_text())
+            doc["results"]["metadata_tree_xattr_ms"] = None
+            path.write_text(json.dumps(doc))
+
+            skipped = run_audit(runs)
+            self.assertEqual(skipped.returncode, 0, skipped.stdout + skipped.stderr)
+            self.assertIn("no anomalies found", skipped.stdout)
+
+            doc["extra_workloads"] = True
+            path.write_text(json.dumps(doc))
+            unsupported_xattrs = run_audit(runs)
+            self.assertEqual(unsupported_xattrs.returncode, 0, unsupported_xattrs.stdout)
+            self.assertIn("metadata_tree_xattr_ms: extended attributes were not measured",
+                          unsupported_xattrs.stdout)
+
+            doc["results"]["metadata_tree_create_ms"] = None
+            path.write_text(json.dumps(doc))
+            failed = run_audit(runs)
+            self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+            self.assertIn("metadata_tree_create_ms: unexpectedly null", failed.stdout)
+
     def test_representative_history_has_no_anomalies(self):
         result = run_audit(FIXTURE_RUNS)
 
@@ -924,7 +969,7 @@ class ResultSchemaTests(unittest.TestCase):
         expected_cards[failure_index:failure_index] = FAILURE_DOMAIN_CARD_METRIC_CONTRACT
         expected_cards += BLOCK_IO_METRIC_CONTRACT
 
-        self.assertEqual(schema["schema_version"], 7)
+        self.assertEqual(schema["schema_version"], 8)
         self.assertEqual(
             [
                 (metric["key"], metric["label"], metric["unit"], metric["better"])
@@ -1168,7 +1213,25 @@ class ResultSchemaTests(unittest.TestCase):
             if metric.get("nullable") and "capability" not in metric
         ]
 
-        self.assertEqual(unscoped, ["lat_load_p99_ms", "lat_load_max_ms"])
+        self.assertEqual(
+            unscoped,
+            [
+                "lat_load_p99_ms",
+                "lat_load_max_ms",
+                "db_oltp_read_iops",
+                "db_oltp_write_iops",
+                "mon_db_read_iops",
+                "mon_db_write_iops",
+                "mon_db_wal_sync_p99_ms",
+                "vm_image_read_iops",
+                "vm_image_write_iops",
+                "metadata_tree_create_ms",
+                "metadata_tree_stat_ms",
+                "metadata_tree_rename_ms",
+                "metadata_tree_xattr_ms",
+                "metadata_tree_delete_ms",
+            ],
+        )
 
     def test_configuration_capabilities_are_known_and_unique(self):
         schema = json.loads(SCHEMA.read_text())
@@ -1733,6 +1796,22 @@ teardown_devices
         )
 
 
+class MetadataTreeWorkloadTests(unittest.TestCase):
+    def test_emits_per_operation_timings(self):
+        with tempfile.TemporaryDirectory() as base:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "workloads" / "metadata-tree.py"),
+                 base, "--dirs", "3", "--files-per-dir", "4"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            doc = json.loads(result.stdout)
+            self.assertEqual(doc["entries"], 12)
+            for key in ("create_ms", "stat_ms", "rename_ms", "xattr_ms", "delete_ms"):
+                self.assertIsInstance(doc[key], float, key)
+            self.assertFalse(os.path.exists(os.path.join(base, "mdtree")))
+
+
 class BenchmarkPhaseTests(unittest.TestCase):
     phases = [
         "phase_host_calibration",
@@ -1750,6 +1829,7 @@ class BenchmarkPhaseTests(unittest.TestCase):
         "phase_snapshot_scaling",
         "phase_compression",
         "phase_divergence",
+        "phase_extra_workloads",
         "phase_degraded_rebuild",
         "phase_corruption_scrub",
         "phase_enospc",
@@ -1765,6 +1845,88 @@ class BenchmarkPhaseTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), self.phases)
+
+    def test_extra_workloads_run_by_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            on = run_benchmark_shell(r"""
+fio() {
+  for arg; do
+    case $arg in
+      *.fio) cat "$arg" >&2 ;;
+      --output=*)
+        echo '{"jobs":[{"read":{"iops":120},"write":{"iops":90},"sync":{"lat_ns":{"percentile":{"99.000000":2500000}}}}]}' > "${arg#--output=}" ;;
+    esac
+  done
+}
+block_io_begin() { :; }
+block_io_end() { :; }
+log() { :; }
+python3() { echo '{"create_ms":1,"stat_ms":2,"rename_ms":3,"xattr_ms":null,"delete_ms":5}'; }
+DATA="$2/data"
+RESULTS_DIR="$2/results"
+mkdir -p "$RESULTS_DIR/raw"
+BENCH_ID=test-test
+RUNTIME=1
+unset BENCH_EXTRA_WORKLOADS
+phase_extra_workloads
+printf '%s\n' "$EXTRA_WORKLOADS_RAN" "$DB_OLTP_READ_IOPS" "$MON_DB_WAL_SYNC_MS" \
+  "$VM_IMAGE_WRITE_IOPS" "$METADATA_TREE_RENAME_MS" "$METADATA_TREE_XATTR_MS"
+""", tmp)
+        self.assertEqual(on.returncode, 0, on.stderr)
+        self.assertEqual(on.stdout.splitlines(), ["true", "120", "2.5", "90", "3", "null"])
+        self.assertIn("[oltp]", on.stderr)
+        self.assertIn("[wal]", on.stderr)
+        self.assertIn("[vm-image]", on.stderr)
+        self.assertIn("directory=", on.stderr)
+        self.assertNotIn("@DIR@", on.stderr)
+        self.assertNotIn("@SIZE@", on.stderr)
+        self.assertNotIn("@RUNTIME@", on.stderr)
+        self.assertNotIn("--name", on.stderr)
+
+    def test_extra_workloads_are_wired_after_baseline(self):
+        source = RUN_BENCH.read_text()
+        body = source[
+            source.index("run_benchmark_phases() {") : source.index("cleanup_on_exit() {")
+        ]
+        self.assertIn("phase_extra_workloads", body)
+        self.assertLess(
+            body.index("run_baseline_phases"), body.index("phase_extra_workloads")
+        )
+        self.assertLess(
+            body.index("phase_extra_workloads"), body.index("phase_degraded_rebuild")
+        )
+
+    def test_extra_workloads_skipped_only_by_three_copy(self):
+        source = RUN_BENCH.read_text()
+        run_body = source[
+            source.index("run_benchmark_phases() {") : source.index(
+                "cleanup_on_exit() {", source.index("run_benchmark_phases() {")
+            )
+        ]
+        self.assertIn("phase_extra_workloads", run_body)
+
+        three_copy = (ROOT / "scripts" / "run-sas-hdd-three-copy.sh").read_text()
+        body = three_copy[
+            three_copy.index("three_copy_run_phases() {") : three_copy.index(
+                "main() {", three_copy.index("three_copy_run_phases() {")
+            )
+        ]
+        self.assertNotIn("phase_extra_workloads", body)
+
+        for runner in ("run-sas-hdd-hybrid-tier.sh", "run-sas-hdd-hybrid-tier-v2.sh"):
+            hybrid = (ROOT / "scripts" / runner).read_text()
+            self.assertIn("run_benchmark_phases", hybrid)
+
+    def test_extra_workloads_flag_in_result_when_phase_ran(self):
+        source = RUN_BENCH.read_text()
+        self.assertIn('--argjson extra_workloads "$EXTRA_WORKLOADS_RAN"', source)
+        self.assertIn("(if $extra_workloads then {extra_workloads: true} else {} end)", source)
+
+    def test_metadata_tree_failure_keeps_phase_soft(self):
+        stubs = "fio() { :; }\nblock_io_begin() { :; }\nblock_io_end() { :; }\nlog() { printf '%s\\n' \"$*\" >&2; }\njq() { echo '{}'; }\npython3() { return 1; }\nDATA=$(mktemp -d)\nRESULTS_DIR=$(mktemp -d)\nmkdir -p \"$RESULTS_DIR/raw\"\nBENCH_ID=test-test\nRUNTIME=1\n"
+        result = run_benchmark_shell(f"{stubs}\nphase_extra_workloads")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("metadata tree workload failed", result.stderr)
 
     def test_sparse_create_starts_after_shared_sync_barrier(self):
         source = RUN_BENCH.read_text()

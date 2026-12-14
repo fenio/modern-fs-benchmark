@@ -809,6 +809,12 @@ def main():
             for k, l, u, b in METRICS
             if k not in OPTIONAL_METRICS or k in available_metrics
         ],
+        "workloadMetrics": [
+            {key: metric[key] for key in ("key", "label", "unit")}
+            for metric in metric_specs
+            if metric["display"] == "table" and metric.get("introduced") == 8
+            and metric["key"] in available_metrics
+        ],
         "runs": runs,
         "runCount": run_count,
         "repo": args.repo,
@@ -1718,7 +1724,8 @@ function loadExplorerLibrary() {
 // ---- table (sort state survives rebuilds) ------------------------------------
 const cols = [
   {label: "filesystem", str: true, get: (e, r, c) => labelOf(e)},
-  ...DATA.metrics.map(m => ({label: m.label, unit: m.unit, get: (e, r, c) => r[m.key]})),
+  ...[...DATA.metrics, ...DATA.workloadMetrics].map(m =>
+    ({label: m.label, unit: m.unit, get: (e, r, c) => r[m.key]})),
   {label: "scrub errors found", get: (e, r, c) => r.scrub_found},
   {label: "scrub repaired", get: (e, r, c) => r.scrub_repaired},
   {label: "test file intact after corruption", str: true,
@@ -1844,7 +1851,7 @@ reading.appendChild(el("h2", {}, "How to read these results"));
 reading.appendChild(el("p", {},
   "<strong>Workload scope.</strong> fio is an established tool and MiB/s, IOPS, and latency percentiles are conventional measurements, but these exact workload recipes and the Overall Core index are project-specific, not an industry-standard benchmark suite."));
 reading.appendChild(el("p", {},
-  "<strong>Cache policy.</strong> The suite does not use O_DIRECT. Read phases documented as cold-cache drop the Linux page cache (and export/import ZFS pools), then perform normal reads that repopulate caches. Other phases use normal buffered I/O, with fsync, fdatasync, or sync where documented; warm directory-stat results are reported separately."));
+  "<strong>Cache policy.</strong> Read phases documented as cold-cache drop the Linux page cache (and export/import ZFS pools), then perform buffered reads that repopulate caches. The monitoring database profile uses direct I/O; other phases use buffered I/O, with fsync, fdatasync, or sync where documented. Warm directory-stat results are reported separately."));
 reading.appendChild(el("p", {},
   "<strong>Corruption probe.</strong> After a 2 GiB raw range on one member is overwritten, SURVIVED means only that the tracked read.dat file remained readable and hash-identical after scrub; FAIL means it changed or was unreadable. UNPROVEN is a matching read from a stack without end-to-end data checksums. This does not certify the whole filesystem or prove every overwritten byte belonged to allocated data. See <a href=\"#doc-scrub_s\">the full method and caveats</a>."));
 app.appendChild(reading);
