@@ -37,7 +37,7 @@ for package in bcachefs-tools bcachefs-kernel-dkms; do
   fi
   if [[ $package == bcachefs-kernel-dkms ]]; then
     kernel_version=${installed#*:}
-    kernel_version=${kernel_version%%-*}
+    kernel_version=${kernel_version%%[-+]*}
   fi
 done
 

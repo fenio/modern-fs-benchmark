@@ -84,6 +84,12 @@ class BcachefsVersionTests(unittest.TestCase):
         result, _ = self.run_check(CANDIDATE="1:1.39.7-1", INSTALLED="1:1.39.7-1")
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_git_snapshot_suffix_is_not_module_version(self):
+        result, _ = self.run_check(
+            CANDIDATE="1:1.39.7+git20261226230530.cfda2077f3a8",
+            INSTALLED="1:1.39.7+git20261226230530.cfda2077f3a8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_upgrade_takes_lock_before_updating_packages(self):
         result, calls = self.run_check(mode="--upgrade")
         self.assertEqual(result.returncode, 0, result.stderr)
