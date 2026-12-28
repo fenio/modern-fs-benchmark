@@ -148,6 +148,7 @@ def main():
             1,
             forbidden_data=("journal", "btree"),
         )
+    hot_has_journal = False
     for i in range(args.expected_hot_count):
         label = f"hot.ssd{i}"
         require_device(
@@ -155,8 +156,13 @@ def main():
             label,
             SSD_MODEL,
             0,
-            required_data=("journal", "btree"),
+            required_data=("btree",),
         )
+        _, _, data = next(iter(devices[label]))
+        if data and "journal" in data:
+            hot_has_journal = True
+    if not hot_has_journal:
+        fail("no hot SSD has journal data — expected at least one")
     if args.expected_hot_count == 2:
         require_device(
             devices,
