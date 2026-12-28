@@ -1,0 +1,277 @@
+Filesystem: f8fb84e2-8d1e-4e3f-b71f-3d95213e0bbb
+Size:             1.08T  
+Used:              133G  
+Online reserved:      0  
+Free:              961G  885G  writable now
+  at 2 replicas:   961G  885G  
+  at 3 replicas:   961G  885G  
+  at 4 replicas:   961G  885G  
+  at 5 replicas:      0     0  
+
+
+     undegraded  
+2x:        133G  
+
+cached:  66.0G  
+
+
+Data type  Required/total  Durability  Devices      Usage
+btree:     1/2             2           [sdc1 sdd1]   221M  
+btree:     1/2             2           [sdc1 sde1]   220M  
+btree:     1/2             2           [sdd1 sde1]   204M  
+user:      1/2             2           [sdg1 sdh1]  4.00M  
+user:      1/2             2           [sdg1 sdi1]  1.99G  
+user:      1/2             2           [sdg1 sdm1]  31.0G  
+user:      1/2             2           [sdh1 sdi1]  4.00M  
+user:      1/2             2           [sdh1 sdj1]  3.74G  
+user:      1/2             2           [sdh1 sdk1]  24.7G  
+user:      1/2             2           [sdh1 sdt1]  3.58G  
+user:      1/2             2           [sdh1 sdu1]   994M  
+user:      1/2             2           [sdi1 sdj1]  40.0M  
+user:      1/2             2           [sdi1 sdk1]  1.10G  
+user:      1/2             2           [sdi1 sdu1]  29.9G  
+user:      1/2             2           [sdj1 sdk1]  3.58G  
+user:      1/2             2           [sdj1 sdt1]  25.6G  
+user:      1/2             2           [sdj1 sdu1]  4.00M  
+user:      1/2             2           [sdk1 sdm1]  4.00M  
+user:      1/2             2           [sdk1 sdt1]  3.61G  
+user:      1/2             2           [sdm1 sdu1]  1.99G  
+user:      1/2             2           [sdt1 sdu1]   176M  
+user:      1/2             2           [sdc1 sdd1]   252M  
+user:      1/2             2           [sdc1 sde1]   252M  
+user:      1/2             2           [sdd1 sde1]   264M  
+cached:    1/1             1           [sdc1]       22.0G  
+cached:    1/1             1           [sdd1]       22.0G  
+cached:    1/1             1           [sde1]       22.0G  
+
+
+Compression:
+type          compressed  uncompressed  average extent size  
+zstd               6.39G         24.0G                 743k  
+
+
+Btree usage:
+extents:              162M  
+inodes:              32.5M  
+dirents:             32.5M  
+xattrs:              32.5M  
+alloc:               35.0M  
+reflink:             22.0M  
+subvolumes:           512k  
+snapshots:            512k  
+lru:                 5.00M  
+freespace:           1.00M  
+need_discard:        1.00M  
+backpointers:         306M  
+bucket_gens:          512k  
+snapshot_trees:       512k  
+deleted_inodes:       512k  
+logged_ops:           512k  
+reconcile_work:      4.50M  
+subvolume_children:   512k  
+accounting:          6.00M  
+reconcile_scan:       512k  
+
+
+Pending reconcile:  data  metadata  
+target:             384M         0  
+
+
+hdd.disk0 (device 0):  sdg1   rw       13%
+                        data  buckets  fragmented  
+  free:                 110G    56480              
+  sb:                  3.00M        3       3.00M  
+  journal:             1.00G      512              
+  btree:                   0        0              
+  user:                16.5G     8541        187M  
+  cached:                  0        0              
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:            0        0              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:             128G    65536  
+  bucket size:         2.00M  
+
+
+hdd.disk1 (device 1):  sdh1   rw       13%
+                        data  buckets  fragmented  
+  free:                 110G    56480              
+  sb:                  3.00M        3       3.00M  
+  journal:             1.00G      512              
+  btree:                   0        0              
+  user:                16.5G     8541        187M  
+  cached:                  0        0              
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:            0        0              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:             128G    65536  
+  bucket size:         2.00M  
+
+
+hdd.disk2 (device 2):  sdi1   rw       13%
+                        data  buckets  fragmented  
+  free:                 110G    56481              
+  sb:                  3.00M        3       3.00M  
+  journal:             1.00G      512              
+  btree:                   0        0              
+  user:                16.5G     8540        183M  
+  cached:                  0        0              
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:            0        0              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:             128G    65536  
+  bucket size:         2.00M  
+
+
+hdd.disk3 (device 3):  sdj1   rw       13%
+                        data  buckets  fragmented  
+  free:                 110G    56480              
+  sb:                  3.00M        3       3.00M  
+  journal:             1.00G      512              
+  btree:                   0        0              
+  user:                16.5G     8541        182M  
+  cached:                  0        0              
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:            0        0              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:             128G    65536  
+  bucket size:         2.00M  
+
+
+hdd.disk4 (device 4):  sdk1   rw       13%
+                        data  buckets  fragmented  
+  free:                 110G    56480              
+  sb:                  3.00M        3       3.00M  
+  journal:             1.00G      512              
+  btree:                   0        0              
+  user:                16.5G     8541        187M  
+  cached:                  0        0              
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:            0        0              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:             128G    65536  
+  bucket size:         2.00M  
+
+
+hdd.disk5 (device 5):  sdm1   rw       13%
+                        data  buckets  fragmented  
+  free:                 110G    56480              
+  sb:                  3.00M        3       3.00M  
+  journal:             1.00G      512              
+  btree:                   0        0              
+  user:                16.5G     8541        187M  
+  cached:                  0        0              
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:            0        0              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:             128G    65536  
+  bucket size:         2.00M  
+
+
+hdd.disk6 (device 6):  sdt1   rw       13%
+                        data  buckets  fragmented  
+  free:                 110G    56480              
+  sb:                  3.00M        3       3.00M  
+  journal:             1.00G      512              
+  btree:                   0        0              
+  user:                16.5G     8541        182M  
+  cached:                  0        0              
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:            0        0              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:             128G    65536  
+  bucket size:         2.00M  
+
+
+hdd.disk7 (device 7):  sdu1   rw       13%
+                        data  buckets  fragmented  
+  free:                 110G    56481              
+  sb:                  3.00M        3       3.00M  
+  journal:             1.00G      512              
+  btree:                   0        0              
+  user:                16.5G     8540        184M  
+  cached:                  0        0              
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:            0        0              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:             128G    65536  
+  bucket size:         2.00M  
+
+
+hot.ssd0 (device 8):  sdc1   rw       35%
+                       data  buckets  fragmented  
+  free:               38.0G    19451              
+  sb:                 3.00M        3       3.00M  
+  journal:             512M      256              
+  btree:               220M      261        302M  
+  user:                252M      126              
+  cached:             22.0G    11379        217M  
+  parity:                 0        0              
+  stripe:                 0        0              
+  need_gc_gens:           0        0              
+  need_discard:       2.52G     1292              
+  unstriped:              0        0              
+  multiple:               0        0              
+  capacity:           64.0G    32768  
+  bucket size:        2.00M  
+
+
+hot.ssd1 (device 9):  sdd1   rw       35%
+                       data  buckets  fragmented  
+  free:               38.0G    19470              
+  sb:                 3.00M        3       3.00M  
+  journal:             512M      256              
+  btree:               212M      248        284M  
+  user:                258M      129              
+  cached:             22.0G    11372        216M  
+  parity:                 0        0              
+  stripe:                 0        0              
+  need_gc_gens:           0        0              
+  need_discard:       2.52G     1290              
+  unstriped:              0        0              
+  multiple:               0        0              
+  capacity:           64.0G    32768  
+  bucket size:        2.00M  
+
+
+hot.ssd2 (device 10):  sde1   rw       35%
+                        data  buckets  fragmented  
+  free:                38.0G    19463              
+  sb:                  3.00M        3       3.00M  
+  journal:              512M      256              
+  btree:                212M      257        303M  
+  user:                 258M      129              
+  cached:              22.0G    11366        214M  
+  parity:                  0        0              
+  stripe:                  0        0              
+  need_gc_gens:            0        0              
+  need_discard:        2.53G     1294              
+  unstriped:               0        0              
+  multiple:                0        0              
+  capacity:            64.0G    32768  
+  bucket size:         2.00M  
+
+

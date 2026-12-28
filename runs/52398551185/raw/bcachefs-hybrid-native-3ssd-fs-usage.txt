@@ -1,0 +1,34 @@
+Filesystem: f8fb84e2-8d1e-4e3f-b71f-3d95213e0bbb
+Size:             1190946702336  
+Used:              108185444352  
+Online reserved:              0  
+Free:             1066103392256  1006758176768  writable now
+  at 2 replicas:  1066103392256  1006758176768  
+  at 3 replicas:  1066103392256  1006758176768  
+  at 4 replicas:  1066103392256  1006758176768  
+  at 5 replicas:              0              0  
+
+
+       undegraded  
+2x:  108185444352  
+
+cached:  53726947840  
+
+
+Pending reconcile:       data  metadata  
+target:             366006272         0  
+
+
+Device label           Device  State          Size         Used  Use%   Leaving  
+hdd.disk0 (device 0):  sdg1    rw     136362061824  13429932032    9%  
+hdd.disk1 (device 1):  sdh1    rw     136362061824  13432000512    9%  
+hdd.disk2 (device 2):  sdi1    rw     136362061824  13430841344    9%  
+hdd.disk3 (device 3):  sdj1    rw     136362061824  13436592128    9%  
+hdd.disk4 (device 4):  sdk1    rw     136362061824  13430079488    9%  
+hdd.disk5 (device 5):  sdm1    rw     136362061824  13429600256    9%  
+hdd.disk6 (device 6):  sdt1    rw     136362061824  13434494976    9%  
+hdd.disk7 (device 7):  sdu1    rw     136362061824  13430333440    9%  
+hot.ssd0 (device 8):   sdc1    rw      68179456000  18162067456   27%  65605632  
+hot.ssd1 (device 9):   sdd1    rw      68179456000  18152675840   27%  64073728  
+hot.ssd2 (device 10):  sde1    rw      68179456000  18141685760   27%  65019904  
+
