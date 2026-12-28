@@ -18,12 +18,8 @@ esac
 # Never trust yesterday's cached candidate. Fail on any repository error,
 # rather than silently accepting stale indexes after a partial update.
 apt-get update -qq -o APT::Update::Error-Mode=any
-if [[ $1 == --upgrade ]]; then
-  export DEBIAN_FRONTEND=noninteractive
-  apt-get install -y bcachefs-tools bcachefs-kernel-dkms "linux-headers-$(uname -r)"
-fi
 
-kernel_version=
+needs_upgrade=0
 for package in bcachefs-tools bcachefs-kernel-dkms; do
   candidate=$(apt-cache policy "$package" | awk '/Candidate:/ {print $2}')
   [[ -n $candidate && $candidate != '(none)' ]] || {
@@ -32,7 +28,21 @@ for package in bcachefs-tools bcachefs-kernel-dkms; do
   }
   installed=$(dpkg-query -W -f='${Version}' "$package")
   if [[ $installed != "$candidate" ]]; then
-    echo "$package is $installed; latest APT candidate is $candidate. Run sudo bash scripts/check-bcachefs-version.sh --upgrade while idle." >&2
+    needs_upgrade=1
+  fi
+done
+
+if (( needs_upgrade )) || [[ $1 == --upgrade ]]; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get install -y bcachefs-tools bcachefs-kernel-dkms "linux-headers-$(uname -r)"
+fi
+
+kernel_version=
+for package in bcachefs-tools bcachefs-kernel-dkms; do
+  candidate=$(apt-cache policy "$package" | awk '/Candidate:/ {print $2}')
+  installed=$(dpkg-query -W -f='${Version}' "$package")
+  if [[ $installed != "$candidate" ]]; then
+    echo "$package is $installed; latest APT candidate is $candidate — upgrade failed" >&2
     exit 1
   fi
   if [[ $package == bcachefs-kernel-dkms ]]; then
