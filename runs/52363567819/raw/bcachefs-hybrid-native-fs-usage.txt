@@ -1,0 +1,30 @@
+Filesystem: a21de7bf-0cde-437c-93c5-6f1c4c8112d5
+Size:             1127724783616  
+Used:              108089032704  
+Online reserved:              0  
+Free:             1004483852800  994128164864  writable now
+  at 2 replicas:  1004483852800  994128164864  
+  at 3 replicas:  1004483852800  994128164864  
+  at 4 replicas:  1004483852800  994128164864  
+  at 5 replicas:              0             0  
+
+
+       undegraded  
+2x:  108089032704  
+
+cached:  17096519680  
+
+
+Device label                 Device  State          Size         Used  Use%  
+hdd.disk0 (device 0):        sdg1    rw     136362061824  13453086720   10%  
+hdd.disk1 (device 1):        sdh1    rw     136362061824  13455872000   10%  
+hdd.disk2 (device 2):        sdi1    rw     136362061824  13454974976   10%  
+hdd.disk3 (device 3):        sdj1    rw     136362061824  13456515072   10%  
+hdd.disk4 (device 4):        sdk1    rw     136362061824  13452169216   10%  
+hdd.disk5 (device 5):        sdm1    rw     136362061824  13456515072   10%  
+hdd.disk6 (device 6):        sdt1    rw     136362061824  13459750912   10%  
+hdd.disk7 (device 7):        sdu1    rw     136362061824  13459746816   10%  
+hot.ssd0 (device 8):         sdc1    rw      68179456000    220200960    0%  
+hot.ssd1 (device 9):         sdd1    rw      68179456000    220200960    0%  
+readcache.ssd0 (device 10):  sde1    rw      68179456000  17096519680   24%  
+

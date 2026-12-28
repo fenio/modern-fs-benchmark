@@ -1,0 +1,409 @@
+External UUID:                             a21de7bf-0cde-437c-93c5-6f1c4c8112d5
+Internal UUID:                             6c81d524-77a7-4b3c-9995-7b00bfab9cd5
+Magic number:                              c68573f6-66ce-90a9-d96a-60cf803df7ef
+Device index:                              0
+Label:                                     (none)
+Version:                                   inline_data_csum (1.40)
+Incompatible features allowed:             inline_data_csum (1.40)
+Incompatible features in use:              inline_data_csum (1.40)
+Version upgrade complete:                  inline_data_csum (1.40)
+Oldest version on disk:                    inline_data_csum (1.40)
+Created:                                   2026-12-28T20:01:59
+Sequence number:                           179
+Time of last write:                        2026-12-28T20:29:24
+Superblock size:                           12.0k/1.00M
+Clean:                                     0
+Devices:                                   11
+Sections:                                  replicas_v0,disk_groups,clean,journal_v2,counters,members_v2,ext,downgrade,recovery_passes,extent_type_u64s,errors_v2
+Features:                                  zstd,reflink,new_siphash,inline_data,new_extent_overwrite,btree_ptr_v2,extents_above_btree_updates,btree_updates_journalled,new_varint,journal_no_flush,alloc_v2,extents_across_btree_nodes,incompat_version_field
+Compat features:                           alloc_info,alloc_metadata,extents_above_btree_updates_done,bformat_overflow_done,no_stale_ptrs,stripe_frag_accounting,inode_opts_propagated
+
+Options:
+  block_size:                              4.00k
+  btree_node_size:                         256k
+  errors:                                  continue [fix_safe] panic ro 
+  write_error_timeout:                     30
+  metadata_replicas:                       2
+  journal_replicas:                        0
+  data_replicas:                           2
+  encoded_extent_max:                      256k
+  metadata_checksum:                       none [crc32c] crc64 xxhash 
+  data_checksum:                           none [crc32c] crc64 xxhash 
+  checksum_err_retry_nr:                   3
+  compression:                             none
+  background_compression:                  none
+  str_hash:                                crc32c crc64 [siphash] 
+  metadata_target:                         hot
+  foreground_target:                       hot
+  background_target:                       hdd
+  promote_target:                          readcache
+  erasure_code:                            0
+  ec_max_data_blocks:                      0
+  casefold:                                0
+  inodes_32bit:                            0
+  shard_inode_numbers_bits:                6
+  gc_reserve_percent:                      8
+  gc_reserve_bytes:                        0
+  root_reserve_percent:                    0
+  wide_macs:                               0
+  promote_whole_extents:                   1
+  acl:                                     1
+  usrquota:                                0
+  grpquota:                                0
+  prjquota:                                0
+  degraded:                                [ask] yes very no 
+  write_degraded:                          [degraded] yes no 
+  missing_dev_timeout:                     0
+  journal_flush_delay:                     1000
+  journal_flush_disabled:                  0
+  move_writes_fua:                         0
+  journal_reclaim_delay:                   100
+  writeback_timeout:                       0
+  journal_rewind_discard_buffer_percent:   4
+  scrub_recent_journal_entries:            [unclean] no always 
+  scrub_journal_max_rewind_secs:           10
+  journal_transaction_names:               1
+  allocator_stuck_timeout:                 30
+  version_upgrade:                         [compatible] incompatible none 
+  nocow:                                   0
+  reconcile_on_ac_only:                    0
+  btree_cache_shrinker_seeks:              2
+  dev_readahead:                           2.00M
+  ec_stripe_buf_limit:                     5
+
+ext (size 120):
+Recovery passes required:                  
+Errors to silently fix:                    
+Btrees with missing data:                  
+Btrees that have ever lost data:           
+Btrees validated clean:                    
+Device 0:                                  /dev/sdg1	ST6000NM0095	S/N: ZAD1W11G0000C75039MS
+  Label:                                   hdd.disk0
+  UUID:                                    942cf60e-f0b8-4cf5-adeb-8a8995fb4cf7
+  Size:                                    128G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 65536
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              1
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdg1
+  Last device model:                       ST6000NM0095    
+  Last device serial:                      ZAD1W11G0000C75039MS
+Device 1:                                  /dev/sdh1	ST6000NM0095	S/N: ZAD1VMDM0000C7502F4D
+  Label:                                   hdd.disk1
+  UUID:                                    39181d93-0a17-4790-8ae4-84cf6160bb5f
+  Size:                                    128G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 65536
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              1
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdh1
+  Last device model:                       ST6000NM0095    
+  Last device serial:                      ZAD1VMDM0000C7502F4D
+Device 2:                                  /dev/sdi1	ST6000NM0095	S/N: ZAD1VLQ70000C75039ZY
+  Label:                                   hdd.disk2
+  UUID:                                    fc6f3033-a882-4834-a136-4edcefce7f5a
+  Size:                                    128G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 65536
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              1
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdi1
+  Last device model:                       ST6000NM0095    
+  Last device serial:                      ZAD1VLQ70000C75039ZY
+Device 3:                                  /dev/sdj1	ST6000NM0095	S/N: ZAD1VMBQ0000C7502S9V
+  Label:                                   hdd.disk3
+  UUID:                                    8a600fcd-53f4-4662-99b0-d6df09476d71
+  Size:                                    128G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 65536
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              1
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdj1
+  Last device model:                       ST6000NM0095    
+  Last device serial:                      ZAD1VMBQ0000C7502S9V
+Device 4:                                  /dev/sdk1	ST6000NM0095	S/N: ZAD1VLTR0000C7503RS5
+  Label:                                   hdd.disk4
+  UUID:                                    e8127e2b-864a-4745-a939-996f8751aa65
+  Size:                                    128G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 65536
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              1
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdk1
+  Last device model:                       ST6000NM0095    
+  Last device serial:                      ZAD1VLTR0000C7503RS5
+Device 5:                                  /dev/sdm1	ST6000NM0095	S/N: ZAD1W0SE0000C75038PS
+  Label:                                   hdd.disk5
+  UUID:                                    97617603-73e8-4cbe-a0c1-1dab5126623f
+  Size:                                    128G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 65536
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              1
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdm1
+  Last device model:                       ST6000NM0095    
+  Last device serial:                      ZAD1W0SE0000C75038PS
+Device 6:                                  /dev/sdt1	ST6000NM0095	S/N: ZAD1W11N0000C75039MA
+  Label:                                   hdd.disk6
+  UUID:                                    9847a815-e368-4556-b30f-3ad99145d0e0
+  Size:                                    128G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 65536
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              1
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdt1
+  Last device model:                       ST6000NM0095    
+  Last device serial:                      ZAD1W11N0000C75039MA
+Device 7:                                  /dev/sdu1	ST6000NM0095	S/N: ZAD1W1XT0000C7503S55
+  Label:                                   hdd.disk7
+  UUID:                                    0831a6d9-0beb-4438-8864-6f39088e8c55
+  Size:                                    128G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 65536
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              1
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdu1
+  Last device model:                       ST6000NM0095    
+  Last device serial:                      ZAD1W1XT0000C7503S55
+Device 8:                                  /dev/sdc1	HUSMM1640ASS200	S/N: 0QYEXUPA
+  Label:                                   hot.ssd0
+  UUID:                                    a81814c8-f5ca-48f4-8a8f-bf3ad02bdeda
+  Size:                                    64.0G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 32768
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                journal,btree
+  Rotational:                              0
+  Btree allocated bitmap blocksize:        512k
+  Btree allocated bitmap:                  0000000000010010000000000000000010000000000100110111111110000100
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdc1
+  Last device model:                       HUSMM1640ASS200 
+  Last device serial:                      0QYEXUPA
+Device 9:                                  /dev/sdd1	HUSMM1640ASS200	S/N: 0QYEWR6A
+  Label:                                   hot.ssd1
+  UUID:                                    82437725-8eab-492f-a429-7f8e14f8c568
+  Size:                                    64.0G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 32768
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                journal,btree
+  Rotational:                              0
+  Btree allocated bitmap blocksize:        512k
+  Btree allocated bitmap:                  0000000000010001000000000000000001000000011111100111001110110100
+  Durability:                              1
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sdd1
+  Last device model:                       HUSMM1640ASS200 
+  Last device serial:                      0QYEWR6A
+Device 10:                                 /dev/sde1	HUSMM1640ASS200	S/N: 0QYEWSPA
+  Label:                                   readcache.ssd0
+  UUID:                                    b3c7f1ae-1123-48f6-a9ca-cc93b69c60fc
+  Size:                                    64.0G
+  read errors:                             0
+  write errors:                            0
+  checksum errors:                         0
+  seqread iops:                            0
+  seqwrite iops:                           0
+  randread iops:                           0
+  randwrite iops:                          0
+  Bucket size:                             2.00M
+  First bucket:                            0
+  Buckets:                                 32768
+  Last mount:                              2026-12-28T20:29:10
+  Last superblock write:                   179
+  State:                                   rw
+  Data allowed:                            journal,btree,user
+  Has data:                                (none)
+  Rotational:                              0
+  Btree allocated bitmap blocksize:        1
+  Btree allocated bitmap:                  0000000000000000000000000000000000000000000000000000000000000000
+  Durability:                              0
+  Discard:                                 1
+  Freespace initialized:                   1
+  Resize on mount:                         0
+  Unpark on online:                        0
+  Last device name:                        sde1
+  Last device model:                       HUSMM1640ASS200 
+  Last device serial:                      0QYEWSPA
