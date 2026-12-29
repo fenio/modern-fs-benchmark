@@ -1,5 +1,5 @@
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "document": {
     "schema_version": {"type": "integer", "positive": true, "required": false},
     "fs": {"type": "string", "nonempty": true},
@@ -29,6 +29,7 @@
     "benchmark_revision": {"type": "string", "nonempty": true, "required": false},
     "benchmark_scenario": {"type": "string", "nonempty": true, "required": false},
     "topology": {"type": "string", "nonempty": true, "required": false},
+    "extra_workloads": {"type": "boolean", "required": false, "introduced": 8},
     "ndev": {"type": "integer", "nonnegative": true},
     "device_size_bytes": {"type": "integer", "nonnegative": true, "required": false},
     "calibration": {
@@ -110,6 +111,18 @@
     {"key": "lat_load_p99_ms", "type": "number", "label": "Trivial-op p99 under streaming write", "unit": "ms", "better": "lower", "display": "card", "nullable": true, "nonnegative": true},
     {"key": "lat_load_max_ms", "type": "number", "label": "Trivial-op worst case under load", "unit": "ms", "better": "lower", "display": "card", "nullable": true, "nonnegative": true},
     {"key": "lat_load_ops", "type": "number", "label": "Trivial ops completed under load", "unit": "ops", "better": "higher", "display": "card", "nonnegative": true},
+    {"key": "db_oltp_read_iops", "type": "number", "label": "Database OLTP read IOPS", "unit": "IOPS", "better": "higher", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "db_oltp_write_iops", "type": "number", "label": "Database OLTP write IOPS", "unit": "IOPS", "better": "higher", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "mon_db_read_iops", "type": "number", "label": "Monitoring DB read IOPS", "unit": "IOPS", "better": "higher", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "mon_db_write_iops", "type": "number", "label": "Monitoring DB write IOPS", "unit": "IOPS", "better": "higher", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "mon_db_wal_sync_p99_ms", "type": "number", "label": "Monitoring DB WAL sync p99", "unit": "ms", "better": "lower", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "vm_image_read_iops", "type": "number", "label": "VM image read IOPS", "unit": "IOPS", "better": "higher", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "vm_image_write_iops", "type": "number", "label": "VM image write IOPS", "unit": "IOPS", "better": "higher", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "metadata_tree_create_ms", "type": "number", "label": "Metadata tree create", "unit": "ms", "better": "lower", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "metadata_tree_stat_ms", "type": "number", "label": "Metadata tree stat all", "unit": "ms", "better": "lower", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "metadata_tree_rename_ms", "type": "number", "label": "Metadata tree rename all", "unit": "ms", "better": "lower", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "metadata_tree_xattr_ms", "type": "number", "label": "Metadata tree set xattr all", "unit": "ms", "better": "lower", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
+    {"key": "metadata_tree_delete_ms", "type": "number", "label": "Metadata tree delete all", "unit": "ms", "better": "lower", "display": "table", "nonnegative": true, "nullable": true, "introduced": 8},
     {"key": "smalltree_create_ms", "type": "number", "label": "Create 20k-file tree", "unit": "ms", "better": "lower", "display": "card", "nonnegative": true},
     {"key": "smalltree_create4_ms", "type": "number", "label": "Create 20k-file tree, 4 workers", "unit": "ms", "better": "lower", "display": "card", "nonnegative": true},
     {"key": "smalltree_cp_ms", "type": "number", "label": "cp -r 20k-file tree, cold", "unit": "ms", "better": "lower", "display": "card", "nonnegative": true},

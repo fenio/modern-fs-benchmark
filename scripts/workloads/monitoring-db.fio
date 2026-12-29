@@ -1,0 +1,29 @@
+# Monitoring-database profile (Zabbix-style): sequential WAL appends with a
+# synchronous write per commit, random history inserts and index page writes,
+# and dashboard reads that miss the cache. Placeholders are rendered by
+# phase_extra_workloads in run-bench.sh.
+[global]
+ioengine=sync
+direct=1
+time_based=1
+group_reporting=1
+randrepeat=0
+directory=@DIR@
+size=@SIZE@
+runtime=@RUNTIME@
+
+[wal]
+rw=write
+bs=16k
+fdatasync=1
+numjobs=1
+
+[history-insert]
+rw=randwrite
+bs=8k
+numjobs=2
+
+[dashboard-read]
+rw=randread
+bs=8k
+numjobs=1
