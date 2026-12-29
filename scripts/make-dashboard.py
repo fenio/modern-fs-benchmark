@@ -895,6 +895,8 @@ h2 { font-size: 15px; font-weight: 650; margin: 40px 0 4px; }
   border-radius: 10px; padding: 14px 16px 10px;
 }
 .card h3 { font-size: 13px; font-weight: 600; }
+.card h3 a { color: inherit; text-decoration: none; }
+.card h3 a:hover { text-decoration: underline; }
 .card .unit { color: var(--muted); font-weight: 400; }
 .cardhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .sortbtn {
@@ -1309,10 +1311,15 @@ function barCard(metric, view) {
   if (!rows.some(r => r.v != null)) return null;
   const card = el("div", {class: "card"});
   const head = el("div", {class: "cardhead"});
-  const doc = DATA.docs[metric.key]
+  const docEntry = DATA.docs[metric.key];
+  const doc = docEntry
     ? `<a class="dochint" href="#doc-${metric.key}" title="What exactly does this test run?">?</a>` : "";
+  const srcUrl = docEntry && docEntry.src.length ? docEntry.src[0].url : null;
+  const titleLabel = srcUrl
+    ? `<a href="${srcUrl}" title="View benchmark source">${metric.label}</a>`
+    : metric.label;
   head.appendChild(el("h3", {},
-    `${metric.label} <span class="unit">${metric.unit} · ${metric.better} is better</span>${doc}`));
+    `${titleLabel} <span class="unit">${metric.unit} · ${metric.better} is better</span>${doc}`));
   const btn = el("button", {class: "sortbtn", type: "button",
     "aria-pressed": "false", title: "Toggle between best-first and grouped matrix order"}, "");
   head.appendChild(btn);
@@ -2000,7 +2007,10 @@ function rebuild() {
         points: runsView.map((r, j) => ({x: j, y: (r.results[e.id] || {})[m.key]}))}));
       if (!series.some(s => s.points.some(p => p.y != null))) return;
       const card = el("div", {class: "card"});
-      card.appendChild(el("h3", {}, `${m.label} <span class="unit">${m.unit}</span>`));
+      const tDocEntry = DATA.docs[m.key];
+      const tSrcUrl = tDocEntry && tDocEntry.src.length ? tDocEntry.src[0].url : null;
+      const tLabel = tSrcUrl ? `<a href="${tSrcUrl}" title="View benchmark source">${m.label}</a>` : m.label;
+      card.appendChild(el("h3", {}, `${tLabel} <span class="unit">${m.unit}</span>`));
       card.appendChild(zoomable(series, xl, m.unit, 220));
       tgrid.appendChild(card);
     });
